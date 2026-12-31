@@ -1,0 +1,12 @@
+Pulse code is MIT. Separate components retain their own licenses.
+Unmodified MPL-2.0 libraries and corresponding source
+LibreHardwareMonitorLib 0.9.6 https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/tree/v0.9.6
+DiskInfoToolkit 1.1.2 https://github.com/Blacktempel/DiskInfoToolkit/tree/25319eae5781e75bcf141e844ceab2afe94d40ea
+RAMSPDToolkit-NDD 1.4.2 https://github.com/Blacktempel/RAMSPDToolkit/tree/3b47b960e0830fef344624ad5e389675d5f0a1ce
+BlackSharp.Core 1.0.7 https://github.com/Blacktempel/BlackSharp/tree/c70b735c6cec123ee8a046ac4a0bc6c606f52cf0
+HidSharp 2.6.4 by James F. Bellinger (Apache 2.0) https://www.nuget.org/packages/HidSharp/2.6.4
+Microsoft .NET libraries https://github.com/dotnet/runtime
+PawnIO.Modules in LibreHardwareMonitor, LGPL 2.1 https://github.com/namazso/PawnIO.Modules
+PawnIO 2.2.0 official installer © 2026 namazso. Redistributed unmodified. https://github.com/namazso/PawnIO.Setup/releases/tag/2.2.0
+No NVIDIA, AMD or Intel graphics drivers are bundled.
+Rust dependencies and font licenses are collected in Rust-notices.txt.

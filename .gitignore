@@ -1,0 +1,13 @@
+/cache/
+/target/
+/stage/
+/dist/
+*.pdb
+*.exe
+*.dll
+*.zip
+*.log
+.env
+.vs/
+.idea/
+.vscode/
