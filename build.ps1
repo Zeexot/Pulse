@@ -1,5 +1,5 @@
 # Run in PowerShell 7 from a clean checkout.
-param([switch]$Smoke,[switch]$Offline)
+param([switch]$Smoke,[switch]$Offline,[switch]$AlsoWithoutDriver)
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 if ($Offline) {$env:CARGO_NET_OFFLINE='true'}
@@ -52,6 +52,13 @@ if(!$iscc){$iscc=(Get-Command ISCC.exe).Source}
 & $iscc /Qp installer\Pulse.iss
 Confirm-Exit
 if($Smoke){& $iscc /Qp /DSmoke installer\Pulse.iss; Confirm-Exit}
-$name='Pulse-1.0.1-Windows-x64-Setup.exe'
-"$((Get-FileHash "dist\$name").Hash.ToLowerInvariant())  $name" | Set-Content dist\SHA256SUMS.txt -Encoding ascii
-
+$names=@('Pulse-1.0.1-Windows-x64-Setup.exe')
+if($AlsoWithoutDriver){
+    & $iscc /Qp /DNoBundledDriver installer\Pulse.iss
+    Confirm-Exit
+    $names+='Pulse-1.0.1-Windows-x64-NoBundledDriver.exe'
+}
+$checksums=foreach($name in $names){
+"$((Get-FileHash "dist\$name").Hash.ToLowerInvariant())  $name"
+}
+$checksums | Set-Content dist\SHA256SUMS.txt -Encoding ascii

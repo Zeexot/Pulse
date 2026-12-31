@@ -3,6 +3,9 @@ AppId={{2EC217DE-B87F-4730-8A96-383E67009A77}
 AppName=Pulse
 SetupIconFile=..\assets\Pulse.ico
 VersionInfoVersion=1.0.1.0
+VersionInfoProductName=Pulse
+VersionInfoProductVersion=1.0.1.0
+VersionInfoProductTextVersion=1.0.1
 ChangesAssociations=yes
 AppVersion=1.0.1
 AppPublisher=Pulse contributors
@@ -17,7 +20,11 @@ ArchitecturesInstallIn64BitMode=x64
 MinVersion=10.0.19041
 OutputDir=..\dist
 #ifndef Smoke
+#ifdef NoBundledDriver
+OutputBaseFilename=Pulse-1.0.1-Windows-x64-NoBundledDriver
+#else
 OutputBaseFilename=Pulse-1.0.1-Windows-x64-Setup
+#endif
 #endif
 UninstallDisplayIcon={app}\Pulse.exe
 WizardStyle=modern
@@ -47,11 +54,15 @@ en.PawnFail=PawnIO was not installed. Some sensors may be unavailable. Run Pulse
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
+#ifndef NoBundledDriver
 Name: "pawn"; Description: "{cm:Pawn}"; Check: NeedPawn
+#endif
 
 [Files]
 Source: "..\stage\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+#ifndef NoBundledDriver
 Source: "..\cache\PawnIO_setup.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall; Tasks: pawn; Check: NeedPawn
+#endif
 
 #ifndef Smoke
 [Icons]
@@ -73,6 +84,7 @@ begin
   Result := RegQueryDWordValue(HKLM64,'SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full','Release',N) and (N >= 528040);
   if not Result then MsgBox(ExpandConstant('{cm:Missing}'),mbError,MB_OK);
 end;
+#ifndef NoBundledDriver
 procedure CurStepChanged(CurStep: TSetupStep);
 var Code: Integer;
 begin
@@ -81,3 +93,4 @@ begin
       MsgBox(ExpandConstant('{cm:PawnFail}'),mbInformation,MB_OK);
   end;
 end;
+#endif

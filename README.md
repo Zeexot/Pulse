@@ -53,3 +53,19 @@
 ## Лицензия
 
 Код Pulse распространяется под [MIT](LICENSE). Условия сторонних компонентов и ссылки на исходники находятся в [licenses](licenses/SOURCES.txt). В установщик включён неизменённый официальный установщик PawnIO. Драйверы видеокарт не распространяются с Pulse.
+
+## GitHub Actions
+
+[Pulse Windows x64](https://github.com/Zeexot/Pulse/actions/workflows/windows.yml) собирает изменения main, запросы на слияние в main и теги v*. Доступен и ручной запуск. В разделе Artifacts успешного запуска в течение 14 дней хранится архив установщиков с SHA256SUMS.txt. Релиз автоматически не публикуется.
+
+- **Setup** включает официальный мастер PawnIO для автономной установки.
+- **NoBundledDriver** не включает мастер PawnIO и не устанавливает драйвер. Если его нет в системе, некоторые датчики могут быть недоступны.
+
+Для повторения проверки из чистой копии в PowerShell 7 выполни:
+
+~~~powershell
+./build.ps1 -AlsoWithoutDriver
+./tests/Packages.ps1
+~~~
+
+[Code signing policy](CODE_SIGNING.md) • Сборки пока не подписаны.

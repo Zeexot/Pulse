@@ -2,6 +2,8 @@ using System;
 using System.Diagnostics;
 using System.IO.MemoryMappedFiles;
 using LibreHardwareMonitor.Hardware;
+[assembly:System.Reflection.AssemblyProduct("Pulse")]
+[assembly:System.Reflection.AssemblyInformationalVersion("1.0.1")]
 [assembly:System.Reflection.AssemblyVersion("1.0.1.0")]
 
 internal class Reading {
