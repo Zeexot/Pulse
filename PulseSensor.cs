@@ -3,8 +3,8 @@ using System.Diagnostics;
 using System.IO.MemoryMappedFiles;
 using LibreHardwareMonitor.Hardware;
 [assembly:System.Reflection.AssemblyProduct("Pulse")]
-[assembly:System.Reflection.AssemblyInformationalVersion("1.0.1")]
-[assembly:System.Reflection.AssemblyVersion("1.0.1.0")]
+[assembly:System.Reflection.AssemblyInformationalVersion("1.1.0")]
+[assembly:System.Reflection.AssemblyVersion("1.1.0.0")]
 
 internal class Reading {
     public float Temp=-1, Load=-1, Used=-1, Total=-1;

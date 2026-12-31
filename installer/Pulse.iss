@@ -1,13 +1,13 @@
-﻿[Setup]
+[Setup]
 AppId={{2EC217DE-B87F-4730-8A96-383E67009A77}
 AppName=Pulse
 SetupIconFile=..\assets\Pulse.ico
-VersionInfoVersion=1.0.1.0
+VersionInfoVersion=1.1.0.0
 VersionInfoProductName=Pulse
-VersionInfoProductVersion=1.0.1.0
-VersionInfoProductTextVersion=1.0.1
+VersionInfoProductVersion=1.1.0.0
+VersionInfoProductTextVersion=1.1.0
 ChangesAssociations=yes
-AppVersion=1.0.1
+AppVersion=1.1.0
 AppPublisher=Pulse contributors
 DefaultDirName={autopf}\Pulse
 DisableDirPage=yes
@@ -21,9 +21,9 @@ MinVersion=10.0.19041
 OutputDir=..\dist
 #ifndef Smoke
 #ifdef NoBundledDriver
-OutputBaseFilename=Pulse-1.0.1-Windows-x64-NoBundledDriver
+OutputBaseFilename=Pulse-1.1.0-Windows-x64-NoBundledDriver
 #else
-OutputBaseFilename=Pulse-1.0.1-Windows-x64-Setup
+OutputBaseFilename=Pulse-1.1.0-Windows-x64-Setup
 #endif
 #endif
 UninstallDisplayIcon={app}\Pulse.exe
@@ -91,6 +91,19 @@ begin
   if (CurStep=ssPostInstall) and WizardIsTaskSelected('pawn') and NeedPawn and not WizardSilent then begin
     if not Exec(ExpandConstant('{tmp}\PawnIO_setup.exe'),'','',SW_SHOWNORMAL,ewWaitUntilTerminated,Code) or NeedPawn then
       MsgBox(ExpandConstant('{cm:PawnFail}'),mbInformation,MB_OK);
+  end;
+end;
+#endif
+
+#ifndef Smoke
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var Cmd, RunKey: String;
+begin
+  if CurUninstallStep = usUninstall then begin
+    RunKey := 'Software\Microsoft\Windows\CurrentVersion\Run';
+    if RegQueryStringValue(HKCU, RunKey, 'Zeexot.Pulse', Cmd) then
+      if CompareText(Cmd, '"' + ExpandConstant('{app}\Pulse.exe') + '" --startup --no-cpu') = 0 then
+        RegDeleteValue(HKCU, RunKey, 'Zeexot.Pulse');
   end;
 end;
 #endif

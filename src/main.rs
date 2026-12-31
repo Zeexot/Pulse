@@ -1,7 +1,10 @@
 #![windows_subsystem = "windows"]
+mod desktop;
 mod hud;
+mod prefs;
 mod settings;
-use settings::Settings;
+mod updates;
+use prefs::Settings;
 mod sensors;
 use eframe::egui::*;
 use sensors::*;
@@ -105,6 +108,12 @@ fn tint_title(cc: &eframe::CreationContext<'_>) {
     }
 }
 struct App {
+    tray: desktop::Tray,
+    tab: usize,
+    first: bool,
+    quitting: bool,
+    updates: updates::Updates,
+    alerts: prefs::Alerts,
     edit: Option<Settings>,
     save_failed: bool,
     hud: hud::Hud,
@@ -165,21 +174,79 @@ impl App {
                 .trim()
                 .to_string()
         };
+        let hud = hud::Hud::new(cc);
+        let options = hud.options;
         Self {
+            tray: desktop::Tray::new(cc),
+            tab: 0,
+            first: true,
+            quitting: false,
+            updates: Default::default(),
+            alerts: Default::default(),
             cpu,
             gpu,
             names: [brand, name, String::new(), String::new()],
             load: CpuLoad::default(),
-            hud: hud::Hud::new(cc),
+            hud,
             edit: None,
             save_failed: false,
             used: [None; 2],
             hist: VecDeque::new(),
             next: Instant::now(),
             selected: 0,
-            span: 60,
+            span: options.span,
             paused: false,
-            top: false,
+            top: options.pin,
+        }
+    }
+    fn window_level(&self, ctx: &Context) {
+        ctx.send_viewport_cmd(ViewportCommand::WindowLevel(if self.top {
+            WindowLevel::AlwaysOnTop
+        } else {
+            WindowLevel::Normal
+        }));
+    }
+    fn desktop_events(&mut self, ctx: &Context) {
+        use desktop::Action;
+        let opt = self.hud.options;
+        if self.first {
+            self.first = false;
+            if opt.check {
+                self.updates.check(ctx)
+            }
+            if opt.pin {
+                self.window_level(ctx)
+            }
+            if opt.mode == 1 {
+                self.tray.hide()
+            }
+            if opt.mode == 2 {
+                self.toggle_hud(ctx)
+            }
+        }
+        self.updates.poll(&self.tray);
+        if let Some(action) = self.tray.poll(opt.minimize) {
+            if action == Action::Quit {
+                self.quitting = true;
+                ctx.send_viewport_cmd(ViewportCommand::Close);
+                return;
+            }
+            if self.hud.compact() != (action == Action::Mini) {
+                self.toggle_hud(ctx)
+            }
+            if action == Action::Settings {
+                self.edit = Some(opt);
+                self.tab = 0
+            }
+        }
+        if ctx.input(|i| i.viewport().close_requested())
+            && !self.quitting
+            && opt.close
+            && self.tray.active()
+        {
+            ctx.send_viewport_cmd(ViewportCommand::CancelClose);
+            self.edit = None;
+            self.tray.hide();
         }
     }
     fn sample(&mut self) {
@@ -204,16 +271,43 @@ impl App {
             self.gpu.as_ref().and_then(Gpu::load).or(sensors.load),
             vram.map(|v| v.0),
         ];
+        let opt = self.hud.options;
+        let msg = self.alerts.observe(opt, row);
+        if !msg.is_empty() {
+            self.tray.notify("Pulse · Достигнут порог", &msg, opt.sound)
+        }
+        let val = |i: usize| {
+            row[i]
+                .map(|n| format!("{n:.0}{}", if i < 2 { "°C" } else { "%" }))
+                .unwrap_or("—".into())
+        };
         self.hist.push_back(row);
-        if self.hist.len() > 300 {
+        let badge = opt
+            .badge
+            .checked_sub(1)
+            .map(usize::from)
+            .and_then(|i| row[i].map(|v| (v.round() as u8, self.color(i, COLORS[i]))));
+        self.tray.tooltip(
+            &format!(
+                "Pulse\nCPU  {}   {}\nGPU  {}   {}\nRAM  {}   VRAM  {}",
+                val(0),
+                val(3),
+                val(1),
+                val(4),
+                val(2),
+                val(5)
+            ),
+            badge,
+        );
+        if self.hist.len() > 300 / opt.seconds {
             self.hist.pop_front();
         }
-        self.next = Instant::now() + Duration::from_secs(1);
+        self.next = Instant::now() + Duration::from_secs(opt.seconds as u64);
     }
     fn plot(&self, p: &Painter, r: Rect, i: usize, big: bool) {
-        let n = if big { self.span } else { 30 };
+        let n = (if big { self.span } else { 30 }) / self.hud.options.seconds;
         let mut pts = vec![];
-        let c = COLORS[i];
+        let c = self.color(i, COLORS[i]);
         let max = if big {
             if i >= 2 { 100. } else { 120. }
         } else {
@@ -305,7 +399,8 @@ impl eframe::App for App {
         [0.; 4]
     }
     fn update(&mut self, ctx: &Context, _: &mut eframe::Frame) {
-        if !self.paused && Instant::now() >= self.next {
+        self.desktop_events(ctx);
+        if !self.paused && Instant::now() + Duration::from_millis(25) >= self.next {
             self.sample();
         }
         ctx.request_repaint_after(
@@ -347,7 +442,7 @@ impl eframe::App for App {
                     ui,
                     rect(170., 26., 156., 36.),
                     "options",
-                    "Настроить мини",
+                    "Настройки",
                     false,
                 ) {
                     self.edit = Some(self.hud.options);
@@ -391,6 +486,9 @@ impl eframe::App for App {
                     self.paused,
                 ) {
                     self.paused = !self.paused;
+                    if self.paused {
+                        self.tray.tooltip("Pulse · Пауза", None)
+                    }
                     if !self.paused {
                         self.load = CpuLoad::default();
                         self.hist.push_back([None; 6]);
@@ -401,7 +499,7 @@ impl eframe::App for App {
                 let bw = (w - 84.) / 3.;
                 let vals = self.hist.back().copied().unwrap_or([None; 6]);
                 for i in 0..6 {
-                    let c = COLORS[i];
+                    let c = self.color(i, COLORS[i]);
                     let y = 82. + (i / 3) as f32 * 151.;
                     let x = 28. + (i % 3) as f32 * (bw + 14.);
                     let r = rect(x, y, bw, 138.);
@@ -450,13 +548,15 @@ impl eframe::App for App {
                         4 => "Графический процессор",
                         _ => &self.names[3],
                     };
-                    text(&p, x + 19., y + 112., detail, 14., DIM, false);
-                    if vals[i].is_some() {
+                    if self.hud.options.details {
+                        text(&p, x + 19., y + 112., detail, 14., DIM, false);
+                    }
+                    if self.hud.options.curves && vals[i].is_some() {
                         self.plot(&p, rect(x + 134., y + 55., bw - 154., 40.), i, false);
                     }
                 }
                 let i = self.selected;
-                let c = COLORS[i];
+                let c = self.color(i, COLORS[i]);
                 let unit = if i >= 2 { "%" } else { "°C" };
                 let boxr = rect(28., 386., w - 56., h - 436.);
                 p.rect_filled(boxr, 17., PANEL);
@@ -505,7 +605,7 @@ impl eframe::App for App {
                     .hist
                     .iter()
                     .rev()
-                    .take(self.span)
+                    .take(self.span / self.hud.options.seconds)
                     .filter_map(|row| row[i])
                     .collect();
                 if history.is_empty() {
@@ -545,7 +645,11 @@ impl eframe::App for App {
                     if self.paused {
                         "Графики на паузе"
                     } else {
-                        "Обновление каждую секунду"
+                        match self.hud.options.seconds {
+                            2 => "Обновление каждые 2 секунды",
+                            5 => "Обновление каждые 5 секунд",
+                            _ => "Обновление каждую секунду",
+                        }
                     },
                     13.,
                     DIM,
@@ -554,7 +658,11 @@ impl eframe::App for App {
                 p.text(
                     pos2(w - 28., h - 26.),
                     Align2::RIGHT_CENTER,
-                    "Выбери карточку, чтобы сменить график",
+                    if self.updates.status.starts_with("Доступна") {
+                        &self.updates.status
+                    } else {
+                        "Выбери карточку, чтобы сменить график"
+                    },
                     FontId::proportional(13.),
                     DIM,
                 );
@@ -573,7 +681,7 @@ fn main() -> eframe::Result {
         .with_inner_size([938., 758.])
         .with_min_inner_size([840., 690.]);
     eframe::run_native(
-        "Pulse 1.0.1",
+        "Pulse 1.1.0",
         eframe::NativeOptions {
             viewport,
             ..Default::default()

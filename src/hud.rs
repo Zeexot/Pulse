@@ -68,6 +68,9 @@ impl Hud {
             options: Settings::load(),
         }
     }
+    pub fn compact(&self) -> bool {
+        self.restore.is_some()
+    }
     fn origin(&self, ctx: &Context) -> Pos2 {
         let mut m: Monitor = unsafe { std::mem::zeroed() };
         m.size = std::mem::size_of::<Monitor>() as u32;
@@ -141,6 +144,7 @@ impl App {
     }
     pub fn show_hud(&mut self, ctx: &Context) -> bool {
         if self.hud.events.try_recv().is_ok() {
+            self.tray.restore();
             self.toggle_hud(ctx);
         }
         if self.hud.restore.is_none() {
@@ -196,7 +200,7 @@ impl App {
                     Align2::RIGHT_CENTER,
                     val,
                     FontId::new(16., FontFamily::Name("bold".into())),
-                    TXT,
+                    self.color(if x > 150. && j < 2 { j } else { idx }, TXT),
                 );
             }
         }

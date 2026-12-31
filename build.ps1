@@ -52,11 +52,11 @@ if(!$iscc){$iscc=(Get-Command ISCC.exe).Source}
 & $iscc /Qp installer\Pulse.iss
 Confirm-Exit
 if($Smoke){& $iscc /Qp /DSmoke installer\Pulse.iss; Confirm-Exit}
-$names=@('Pulse-1.0.1-Windows-x64-Setup.exe')
+$names=@('Pulse-1.1.0-Windows-x64-Setup.exe')
 if($AlsoWithoutDriver){
     & $iscc /Qp /DNoBundledDriver installer\Pulse.iss
     Confirm-Exit
-    $names+='Pulse-1.0.1-Windows-x64-NoBundledDriver.exe'
+    $names+='Pulse-1.1.0-Windows-x64-NoBundledDriver.exe'
 }
 $checksums=foreach($name in $names){
 "$((Get-FileHash "dist\$name").Hash.ToLowerInvariant())  $name"
