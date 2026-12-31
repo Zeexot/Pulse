@@ -1,7 +1,10 @@
 ﻿[Setup]
 AppId={{2EC217DE-B87F-4730-8A96-383E67009A77}
 AppName=Pulse
-AppVersion=1.0.0
+SetupIconFile=..\assets\Pulse.ico
+VersionInfoVersion=1.0.1.0
+ChangesAssociations=yes
+AppVersion=1.0.1
 AppPublisher=Pulse contributors
 DefaultDirName={autopf}\Pulse
 DisableDirPage=yes
@@ -14,13 +17,13 @@ ArchitecturesInstallIn64BitMode=x64
 MinVersion=10.0.19041
 OutputDir=..\dist
 #ifndef Smoke
-OutputBaseFilename=Pulse-1.0.0-Windows-x64-Setup
+OutputBaseFilename=Pulse-1.0.1-Windows-x64-Setup
 #endif
 UninstallDisplayIcon={app}\Pulse.exe
 WizardStyle=modern
 Compression=lzma2
 SolidCompression=yes
-CloseApplications=no
+CloseApplications=yes
 #ifdef Smoke
 PrivilegesRequiredOverridesAllowed=commandline
 Uninstallable=no
@@ -52,9 +55,9 @@ Source: "..\cache\PawnIO_setup.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall
 
 #ifndef Smoke
 [Icons]
-Name: "{group}\Pulse"; Filename: "{app}\Pulse.exe"
-Name: "{group}\{cm:Basic}"; Filename: "{app}\Pulse.exe"; Parameters: "--no-cpu"
-Name: "{autodesktop}\Pulse"; Filename: "{app}\Pulse.exe"; Tasks: desktopicon
+Name: "{group}\Pulse"; Filename: "{app}\Pulse.exe"; IconFilename: "{app}\Pulse.ico"
+Name: "{group}\{cm:Basic}"; Filename: "{app}\Pulse.exe"; IconFilename: "{app}\Pulse.ico"; Parameters: "--no-cpu"
+Name: "{autodesktop}\Pulse"; Filename: "{app}\Pulse.exe"; IconFilename: "{app}\Pulse.ico"; Tasks: desktopicon
 [Run]
 Filename: "{app}\Pulse.exe"; Description: "{cm:LaunchProgram,Pulse}"; Flags: nowait postinstall skipifsilent runasoriginaluser
 #endif
@@ -78,4 +81,3 @@ begin
       MsgBox(ExpandConstant('{cm:PawnFail}'),mbInformation,MB_OK);
   end;
 end;
-

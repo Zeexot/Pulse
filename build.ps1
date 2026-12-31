@@ -19,12 +19,12 @@ $extract="cache\lhm-$([guid]::NewGuid())"
 Expand-Archive cache\lhm.zip $extract
 if(Test-Path stage){Move-Item -LiteralPath "$PSScriptRoot\stage" -Destination "$PSScriptRoot\cache\previous-$([guid]::NewGuid())"}
 New-Item -ItemType Directory stage\sensor | Out-Null
-Copy-Item LICENSE,README.txt stage
+Copy-Item LICENSE,README.txt,assets\Pulse.ico stage
 Copy-Item licenses stage -Recurse
 Get-ChildItem "$extract\*.dll" | Where-Object Name -Match '^(LibreHardwareMonitorLib|System\..+|Microsoft\.Bcl\..+|BlackSharp\.Core|HidSharp|RAMSPDToolkit-NDD|DiskInfoToolkit)\.dll$' | Copy-Item -Destination stage\sensor
 Copy-Item "$extract\LibreHardwareMonitor.exe.config" stage\sensor\PulseSensor.exe.config
 $csc="$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-& $csc /nologo /target:winexe /platform:x64 /optimize+ /out:stage\sensor\PulseSensor.exe /reference:stage\sensor\LibreHardwareMonitorLib.dll PulseSensor.cs
+& $csc /nologo /target:winexe /win32icon:assets\Pulse.ico /platform:x64 /optimize+ /out:stage\sensor\PulseSensor.exe /reference:stage\sensor\LibreHardwareMonitorLib.dll PulseSensor.cs
 Confirm-Exit
 & $csc /nologo /main:Tests /platform:x64 /out:cache\tests.exe /reference:stage\sensor\LibreHardwareMonitorLib.dll PulseSensor.cs tests\Sensors.cs
 Confirm-Exit
@@ -52,6 +52,6 @@ if(!$iscc){$iscc=(Get-Command ISCC.exe).Source}
 & $iscc /Qp installer\Pulse.iss
 Confirm-Exit
 if($Smoke){& $iscc /Qp /DSmoke installer\Pulse.iss; Confirm-Exit}
-$name='Pulse-1.0.0-Windows-x64-Setup.exe'
+$name='Pulse-1.0.1-Windows-x64-Setup.exe'
 "$((Get-FileHash "dist\$name").Hash.ToLowerInvariant())  $name" | Set-Content dist\SHA256SUMS.txt -Encoding ascii
 

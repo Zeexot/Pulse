@@ -563,32 +563,17 @@ impl eframe::App for App {
     }
 }
 fn main() -> eframe::Result {
-    let mut rgba = vec![];
-    for y in 0i32..64 {
-        for x in 0..64 {
-            let line = [(5, 33), (19, 33), (26, 14), (37, 50), (45, 31), (59, 31)]
-                .windows(2)
-                .any(|s| {
-                    let ((a, b), (c, d)) = (s[0], s[1]);
-                    x >= a
-                        && x <= c
-                        && ((y - b) * (c - a) - (x - a) * (d - b)).abs()
-                            <= 3 * (c - a).max((d - b).abs())
-                });
-            rgba.extend(if line { BG } else { COLORS[0] }.to_array());
-        }
-    }
     let viewport = ViewportBuilder::default()
         .with_transparent(true)
         .with_icon(IconData {
-            rgba,
+            rgba: include_bytes!(concat!(env!("OUT_DIR"), "/pulse.rgba")).to_vec(),
             width: 64,
             height: 64,
         })
         .with_inner_size([938., 758.])
         .with_min_inner_size([840., 690.]);
     eframe::run_native(
-        "Pulse 1.0.0",
+        "Pulse 1.0.1",
         eframe::NativeOptions {
             viewport,
             ..Default::default()

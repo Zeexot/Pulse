@@ -2,7 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO.MemoryMappedFiles;
 using LibreHardwareMonitor.Hardware;
-[assembly:System.Reflection.AssemblyVersion("1.0.0.0")]
+[assembly:System.Reflection.AssemblyVersion("1.0.1.0")]
 
 internal class Reading {
     public float Temp=-1, Load=-1, Used=-1, Total=-1;
